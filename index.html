@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFT Set 19 陣容工具</title>
+<meta name="claude:search" content="Teamfight Tactics (聯盟戰棋) Set 19 Prismatic Tour comp helper with champion portraits and trait icons. Browse meta comps by tier and filter them by trait, or pick the emblems you hold and let a solver find the board that activates the most traits while keeping Jazz on. Dark concert-stage look with cost-coloured champion chips and trait badges. Also known as a TFT team builder or comp planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1b1026;--pan:#271838;--pan2:#33204a;--ink:#fbf1e6;--mut:#bfaed2;--acc:#ff6b5a;--tea:#5fd6c2;--jz:#f0b64a;--line:#45305f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Noto Sans TC",sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--tea);outline-offset:2px}
+.c1{--cc:#9aa3ad}.c2{--cc:#3fb36b}.c3{--cc:#3d8bff}.c4{--cc:#b45cff}.c5{--cc:#f0b64a}.c7{--cc:#ff6b5a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:20px max(4vw,16px) 0;background:linear-gradient(90deg,#ff6b5a 0 16.6%,#f0b64a 0 33.3%,#5fd6c2 0 50%,#3d8bff 0 66.6%,#b45cff 0 83.3%,#ff5fb2 0) top/100% 6px no-repeat,var(--bg)}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;justify-content:space-between;padding-top:10px}
+header h1{font-size:clamp(26px,4.4vw,44px);font-weight:800}
+.meta{color:var(--mut);font-size:14px}
+nav{display:flex;gap:6px;margin-top:18px;border-bottom:1px solid var(--line)}
+nav a{padding:12px 16px;color:var(--mut);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+</style>
+<header>
+  <div class="top">
+    <h1>Set 19 陣容工具</h1>
+    <div class="meta" id="meta">載入資料中…</div>
+  </div>
+  <nav>
+    <a href="#builder" id="nb">徽章砌陣計算</a>
+    <a href="#comps" id="nc">主流陣容 Tier</a>
+  </nav>
+</header>
+
+<style>
+main{padding:22px max(4vw,16px) 48px;max-width:1320px;margin:0 auto}
+.view[hidden]{display:none}
+.bl{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.bl{grid-template-columns:340px minmax(0,1fr)}}
+.panel{background:var(--pan);border-radius:14px;padding:18px}
+.panel h2{font-size:17px;margin-bottom:4px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fld{margin-top:16px}
+.fld>label,.lab{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+select,input[type=text]{background:var(--pan2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;min-width:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.tg button{min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px}
+.tg button[aria-pressed=true]{background:var(--tea);color:#10241f;border-color:var(--tea);font-weight:700}
+.tg button.jz{border-color:var(--jz);color:var(--jz)}
+.tg button.jz[aria-pressed=true]{background:var(--jz);color:#2a1a00}
+.em{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:36px}
+.em img{width:16px;height:16px;filter:brightness(0)}
+.em span{display:inline-flex;align-items:center;gap:6px;background:var(--jz);color:#2a1a00;border-radius:999px;padding:4px 4px 4px 12px;font-weight:700;font-size:14px}
+.em button,.lk button{border:0;background:rgba(0,0,0,.18);border-radius:999px;width:28px;height:28px;color:inherit}
+.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lk span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cc);border-radius:999px;padding:4px 4px 4px 12px;font-size:14px}
+.go{margin-top:20px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#2b0b07;font-weight:800;font-size:17px;font-family:Unbounded,"Noto Sans TC",sans-serif}
+.empty{color:var(--mut);padding:30px 10px;text-align:center}
+</style>
+<main>
+<section class="view" id="v-builder">
+  <div class="bl">
+    <div class="panel">
+      <h2>我手上有咩</h2>
+      <p class="hint">揀你有嘅徽章，佢會搵開到最多羈絆、同時一定開到爵士樂嘅陣。</p>
+
+      <div class="fld">
+        <span class="lab">徽章（撳一下加一個，可重複）</span>
+        <div class="tg" id="emPick"></div>
+        <div class="em" id="emList"></div>
+      </div>
+
+      <div class="fld">
+        <span class="lab">人口（上場隻數）</span>
+        <div class="seg" id="lvl"></div>
+      </div>
+
+      <div class="fld">
+        <span class="lab">爵士樂最少要開到</span>
+        <div class="seg" id="jzMin"></div>
+      </div>
+
+      <div class="fld">
+        <label for="lockIn">一定要用嘅棋子（可選）</label>
+        <div class="row" style="flex-wrap:nowrap">
+          <input type="text" id="lockIn" list="champList" placeholder="例如 吉茵珂絲" autocomplete="off">
+          <button type="button" id="lockAdd" style="min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--pan2)">加</button>
+        </div>
+        <datalist id="champList"></datalist>
+        <div class="lk" id="lockList"></div>
+      </div>
+
+      <div class="fld">
+        <span class="lab">最貴用到幾費</span>
+        <div class="seg" id="maxC"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="use7"> 包埋 7 費解鎖棋子（斯米奇、銳空等）</label>
+      <label class="chk"><input type="checkbox" id="cheap" checked> 同分時優先平啲嘅棋子</label>
+
+      <button class="go" id="run">計最多羈絆</button>
+    </div>
+
+    <div>
+      <div id="out"><p class="empty">揀好徽章，撳「計最多羈絆」。</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.res{display:grid;gap:14px}
+.card{background:var(--pan);border-radius:14px;padding:16px}
+.ch{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+.big{font-family:Unbounded,sans-serif;font-size:28px;font-weight:800;color:var(--tea)}
+.big small{font-size:14px;color:var(--mut);font-family:"Noto Sans TC",sans-serif;font-weight:500;margin-left:6px}
+.jzb{color:var(--jz);font-size:14px;font-weight:700}
+.us{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.u{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:4px 10px 4px 4px;background:color-mix(in srgb,var(--cc) 22%,transparent);border-left:4px solid var(--cc);font-size:14px;line-height:1.25}
+.u img{width:40px;height:40px;border-radius:8px;border:2px solid var(--cc);flex:none;background:var(--pan2)}
+.u span{display:flex;flex-direction:column}
+.u b{font-weight:700}
+.t img,.tg img{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.t:not(.un):not(.no) img{filter:brightness(0)}
+.tg button[aria-pressed=true] img{filter:brightness(0)}
+.lk img{width:26px;height:26px;border-radius:50%;margin-left:-8px}
+.u i{font-style:normal;color:var(--mut);font-size:13px}
+.u.lkd{outline:1px dashed var(--ink)}
+.ts{display:flex;flex-wrap:wrap;gap:5px}
+.t{font-size:13px;padding:3px 9px;border-radius:6px;font-weight:700;color:#1b1026}
+.t.r1{background:#c48a5a}.t.r2{background:#b8c3d1}.t.r3{background:#f0c255}.t.r4{background:linear-gradient(90deg,#ff9bd2,#9ad7ff,#c8ff9b)}
+.t.un{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+.t.no{background:transparent;color:var(--mut);border:1px dashed var(--line);font-weight:500}
+.t.jzt{box-shadow:0 0 0 2px var(--jz)}
+.ems{margin-top:10px;font-size:14px;color:var(--jz)}
+.near{margin-top:8px;font-size:13px;color:var(--mut)}
+</style>
+
+<style>
+.cf{display:grid;gap:14px;margin-bottom:18px}
+.tiers{display:grid;gap:22px}
+.tier h3{font-size:22px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.tb{display:inline-grid;place-items:center;min-width:52px;height:40px;border-radius:10px;padding:0 10px;color:#1b1026}
+.tSp{background:#ff6b5a}.tS{background:#f0b64a}.tA{background:#5fd6c2}.tB{background:#9ad7ff}.tC{background:#bfaed2}.tD{background:#8a7a9c}
+.cg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.st{color:var(--mut);font-size:14px}
+.st b{color:var(--ink)}
+.cnt{color:var(--mut);font-size:14px}
+.cg .us{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.cg .u{flex-direction:column;background:none;border:0;padding:0;gap:4px;text-align:center}
+.cg .u img{width:52px;height:52px}
+.cg .u span{align-items:center}
+.cg .u b{font-size:13px;font-weight:500}
+.cg .u i{display:none}
+</style>
+<section class="view" id="v-comps" hidden>
+  <div class="cf panel">
+    <div>
+      <span class="lab">Tier</span>
+      <div class="tg" id="fTier"></div>
+    </div>
+    <div>
+      <span class="lab">羈絆篩選（揀幾個＝要全部都有開）</span>
+      <div class="tg" id="fTrait"></div>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <input type="text" id="fName" placeholder="搵棋子名，例如 吉茵珂絲" style="max-width:320px">
+      <span class="cnt" id="fCnt"></span>
+    </div>
+  </div>
+  <div class="tiers" id="tiers"></div>
+</section>
+</main>
+
+<style>
+footer{padding:26px max(4vw,16px) 40px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;max-width:1320px;margin:0 auto}
+footer p{margin:0 0 8px;max-width:80ch}
+footer button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);margin-top:6px}
+</style>
+<footer>
+  <p id="src"></p>
+  <p>羈絆計法：一般羈絆數隻數（同一隻棋子重複唔計）；K/DA 係計星數，計算器預設每隻當 2 星。徽章要俾一隻本身冇嗰個羈絆嘅棋子先有效。爵士樂加成＝每個開咗嘅非獨有羈絆（包埋爵士樂自己）×該層數值。名稱用台服官方譯名，樂團名（K/DA、True Damage、Ionic Spark 等）遊戲內本身係英文。</p>
+  <p>資料每星期四自動更新。網址：https://jensen702.github.io/tft19-tool/</p>
+  <button id="reload">重新載入最新資料</button>
+</footer>
+
+<script src="data.js"></script>
+<script>
+{
+const D = window.TFT_DATA;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k, d){ try { const v = localStorage.getItem('tft19_' + k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+                set(k, v){ try { localStorage.setItem('tft19_' + k, JSON.stringify(v)); } catch(e){} } };
+
+$('#meta').textContent = `${D.meta.set} · Patch ${D.meta.patch} · 資料更新：${D.meta.updated}`;
+$('#src').textContent = `資料來源：${D.meta.source}。Tier 按排位平均名次同前四率排。`;
+
+const TR = D.traits, NT = TR.length;
+const tIdx = Object.fromEntries(TR.map((t, i) => [t.n, i]));
+const JZ = tIdx['Jazz'];
+const CH = D.champs.map(c => ({...c, ti: c.t.map(n => tIdx[n]).filter(i => i !== undefined)}));
+const cIdx = Object.fromEntries(CH.map((c, i) => [c.n, i]));
+const tName = t => TR[t].zh || TR[t].n;
+const cn = u => CH[u].zh || CH[u].n;
+const tz = n => (tIdx[n] !== undefined ? tName(tIdx[n]) : n);
+const ti = t => TR[t].img ? `<img src="${esc(TR[t].img)}" alt="" loading="lazy">` : '';
+const tiN = n => (tIdx[n] !== undefined ? ti(tIdx[n]) : '');
+
+/* ---------- trait evaluation ---------- */
+function traitCounts(team, emb, star){
+  const cnt = new Array(NT).fill(0);
+  for (const u of team) for (const t of CH[u].ti) cnt[t] += TR[t].star ? star : 1;
+  const holders = [];
+  if (emb) for (const [t, k] of emb) {
+    const free = team.filter(u => !CH[u].ti.includes(t));
+    const eff = Math.min(k, free.length);
+    cnt[t] += eff * (TR[t].star ? star : 1);
+    holders.push([t, k, eff]);
+  }
+  return {cnt, holders};
+}
+function tierOf(t, n){ let r = 0; for (const b of TR[t].bp) if (n >= b) r++; return r; }
+function activeList(cnt){
+  const a = [];
+  for (let t = 0; t < NT; t++) { const r = tierOf(t, cnt[t]); if (r) a.push({t, r, n: cnt[t]}); }
+  return a;
+}
+
+/* ---------- solver ---------- */
+function score(team, emb, o){
+  const {cnt} = traitCounts(team, emb, o.star);
+  let na = 0, ua = 0, ts = 0, cost = 0;
+  for (let t = 0; t < NT; t++) {
+    const r = tierOf(t, cnt[t]);
+    if (!r) continue;
+    if (TR[t].u) ua++; else { na++; ts += r - 1; }
+  }
+  for (const u of team) cost += CH[u].c;
+  const jzGap = Math.max(0, o.jzMin - cnt[JZ]);
+  return na * 1000 + ua * 40 + ts * 25 - (o.cheap ? cost * 3 : -cost * 3) - jzGap * 100000;
+}
+function solve(o){
+  const emb = Object.entries(o.emb).map(([n, k]) => [tIdx[n], k]).filter(e => e[0] !== undefined && e[1] > 0);
+  const locked = o.locked.map(n => cIdx[n]).filter(i => i !== undefined).slice(0, o.size);
+  const pool = CH.map((c, i) => i).filter(i => !locked.includes(i) && (CH[i].c <= o.maxC || (o.use7 && CH[i].c === 7)));
+  const jazzPool = pool.filter(i => CH[i].ti.includes(JZ));
+  const free = o.size - locked.length;
+  const res = new Map();
+  let best = -Infinity;
+  const ok = team => { const g = new Set(); for (const u of team) { const k = CH[u].g; if (k) { if (g.has(k)) return false; g.add(k); } } return true; };
+  const keep = (team, s) => {
+    if (s < best - 1000) return;
+    const key = [...team].sort((a, b) => a - b).join(',');
+    if (!res.has(key)) res.set(key, {team: [...team], s});
+    if (s > best) best = s;
+    if (res.size > 400) { const arr = [...res.entries()].sort((a, b) => b[1].s - a[1].s).slice(0, 150); res.clear(); for (const [k, v] of arr) res.set(k, v); }
+  };
+  if (free <= 0) { keep(locked, score(locked, emb, o)); }
+  else for (let r = 0; r < 140; r++) {
+    const fill = [];
+    const sh = jazzPool.slice().sort(() => Math.random() - .5);
+    for (const j of sh) if (fill.length < Math.min(free, 2) && Math.random() < .8) fill.push(j);
+    while (fill.length < free) { const c = pool[Math.random() * pool.length | 0]; if (!fill.includes(c)) fill.push(c); }
+    let team = locked.concat(fill);
+    let cur = ok(team) ? score(team, emb, o) : -1e9;
+    const IT = 2600;
+    for (let i = 0; i < IT; i++) {
+      const temp = 900 * (1 - i / IT) + 5;
+      const pos = locked.length + (Math.random() * free | 0);
+      const c = pool[Math.random() * pool.length | 0];
+      if (team.includes(c)) continue;
+      const nt = team.slice(); nt[pos] = c;
+      if (!ok(nt)) continue;
+      const s = score(nt, emb, o);
+      if (s >= cur || Math.random() < Math.exp((s - cur) / temp)) { team = nt; cur = s; keep(team, s); }
+    }
+  }
+  return {emb, list: [...res.values()].sort((a, b) => b.s - a.s).slice(0, 8)};
+}
+
+/* ---------- builder UI ---------- */
+const st = Object.assign({emb: {}, size: 8, jzMin: 2, locked: [], maxC: 5, use7: false, cheap: true}, store.get('b', {}));
+const emTraits = TR.map((t, i) => i).filter(i => !TR[i].u && TR[i].n !== 'Collab')
+  .sort((a, b) => (b === JZ) - (a === JZ) || TR[a].n.localeCompare(TR[b].n));
+const save = () => store.set('b', st);
+function seg(el, vals, key, lab){
+  el.innerHTML = vals.map(v => `<button type="button" data-v="${v}" aria-pressed="${st[key] === v}">${lab ? lab(v) : v}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; st[key] = +b.dataset.v; save(); seg(el, vals, key, lab); };
+}
+function drawEm(){
+  $('#emPick').innerHTML = emTraits.map(t => `<button type="button" data-t="${esc(TR[t].n)}" class="${t === JZ ? 'jz' : ''}" aria-pressed="${!!st.emb[TR[t].n]}">${ti(t)}${esc(tName(t))}</button>`).join('');
+  const e = Object.entries(st.emb).filter(x => x[1] > 0);
+  $('#emList').innerHTML = e.length ? e.map(([n, k]) => `<span>${tiN(n)}${esc(tz(n))}${k > 1 ? ' ×' + k : ''}<button type="button" data-rm="${esc(n)}" aria-label="移除 ${esc(tz(n))}">−</button></span>`).join('') : '<span style="background:transparent;color:var(--mut);font-weight:400;padding-left:0">未揀徽章</span>';
+}
+$('#emPick').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.t; st.emb[n] = (st.emb[n] || 0) + 1; save(); drawEm(); };
+$('#emList').onclick = e => { const b = e.target.closest('button[data-rm]'); if (!b) return; const n = b.dataset.rm; st.emb[n]--; if (st.emb[n] <= 0) delete st.emb[n]; save(); drawEm(); };
+function drawLock(){
+  $('#lockList').innerHTML = st.locked.map(n => { const c = CH[cIdx[n]]; return c ? `<span class="c${c.c}">${c.img ? `<img src="${esc(c.img)}" alt="">` : ''}${esc(c.zh || n)}<button type="button" data-rm="${esc(n)}" aria-label="移除 ${esc(c.zh || n)}">×</button></span>` : ''; }).join('');
+}
+$('#champList').innerHTML = CH.map(c => `<option value="${esc(c.zh || c.n)}">`).join('');
+const addLock = () => {
+  const v = $('#lockIn').value.trim().toLowerCase();
+  const c = CH.find(x => x.n.toLowerCase() === v || (x.zh || '') === v) || CH.find(x => x.n.toLowerCase().startsWith(v) || (x.zh || '').startsWith(v));
+  if (v && c && !st.locked.includes(c.n)) { st.locked.push(c.n); save(); drawLock(); }
+  $('#lockIn').value = '';
+};
+$('#lockAdd').onclick = addLock;
+$('#lockIn').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addLock(); } };
+$('#lockList').onclick = e => { const b = e.target.closest('button[data-rm]'); if (!b) return; st.locked = st.locked.filter(n => n !== b.dataset.rm); save(); drawLock(); };
+seg($('#lvl'), [7, 8, 9, 10], 'size', v => v + ' 隻');
+seg($('#jzMin'), [2, 3, 4], 'jzMin', v => v + ' 隻');
+seg($('#maxC'), [3, 4, 5], 'maxC', v => v + ' 費');
+$('#use7').checked = st.use7; $('#cheap').checked = st.cheap;
+$('#use7').onchange = e => { st.use7 = e.target.checked; save(); };
+$('#cheap').onchange = e => { st.cheap = e.target.checked; save(); };
+drawEm(); drawLock();
+
+const JZV = {1: [1.5, 1], 2: [2.5, 1.5], 3: [3, 2]};
+function traitChips(cnt, withNear){
+  const act = activeList(cnt).sort((a, b) => (TR[a.t].u - TR[b.t].u) || (b.r - a.r) || (b.n - a.n));
+  const chips = act.map(a => {
+    const tr = TR[a.t]; const max = tr.bp.length;
+    const cls = tr.u ? 'un' : (max >= 4 && a.r === max) ? 'r4' : a.r >= 3 ? 'r3' : a.r === 2 ? 'r2' : 'r1';
+    const lab = tr.u ? esc(tName(a.t)) : `${a.n} ${esc(tName(a.t))}`;
+    return `<span class="t ${cls}${a.t === JZ ? ' jzt' : ''}">${ti(a.t)}${lab}</span>`;
+  }).join('');
+  let near = '';
+  if (withNear) {
+    const n = [];
+    for (let t = 0; t < NT; t++) if (!TR[t].u && cnt[t] > 0 && !tierOf(t, cnt[t]) && TR[t].bp[0] - cnt[t] <= (TR[t].star ? 2 : 1)) n.push(`${esc(tName(t))}（${cnt[t]}/${TR[t].bp[0]}）`);
+    if (n.length) near = `<div class="near">差少少開：${n.join('、')}</div>`;
+  }
+  return {html: `<div class="ts">${chips}</div>${near}`, na: act.filter(a => !TR[a.t].u).length, ua: act.filter(a => TR[a.t].u).length};
+}
+function unitChips(team, lockedSet){
+  return team.slice().sort((a, b) => CH[a].c - CH[b].c).map(u => { const c = CH[u];
+    return `<span class="u c${c.c}${lockedSet && lockedSet.has(c.n) ? ' lkd' : ''}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : ''}<span><b>${esc(cn(u))}</b><i>${c.c}費 · ${esc(c.t.map(tz).join(' / '))}</i></span></span>`; }).join('');
+}
+function holderText(team, emb, cnt){
+  const used = new Map();
+  return emb.map(([t, k]) => {
+    const cand = team.filter(u => !CH[u].ti.includes(t)).sort((a, b) => (used.get(a) || 0) - (used.get(b) || 0) || CH[a].c - CH[b].c);
+    const pick = cand.slice(0, k);
+    pick.forEach(u => used.set(u, (used.get(u) || 0) + 1));
+    const miss = k - pick.length;
+    return `${esc(tName(t))}徽章 → ${pick.map(u => esc(cn(u))).join('、') || '—'}${miss > 0 ? `（${miss} 個冇位放）` : ''}${tierOf(t, cnt[t]) ? '' : '（呢個陣開唔到，當閒置）'}`;
+  }).join('　');
+}
+$('#run').onclick = () => {
+  $('#out').innerHTML = '<p class="empty">計緊…</p>';
+  setTimeout(() => {
+    const o = {...st, star: 2};
+    const {emb, list} = solve(o);
+    const lockedSet = new Set(st.locked);
+    const cards = list.map((r, i) => {
+      const {cnt} = traitCounts(r.team, emb, 2);
+      const tc = traitChips(cnt, true);
+      const jr = tierOf(JZ, cnt[JZ]);
+      const jv = JZV[jr];
+      const jz = jv ? `爵士樂 ${cnt[JZ]}：全隊 +${(jv[0] * tc.na).toFixed(1)}% 血、+${(jv[1] * tc.na).toFixed(1)}% 傷害增幅` : '<span style="color:var(--acc)">爵士樂未開到</span>';
+      const cost = r.team.reduce((s, u) => s + CH[u].c, 0);
+      return `<article class="card"><div class="ch"><div class="big">${tc.na}<small>個羈絆${tc.ua ? `＋${tc.ua} 個獨有` : ''} · 總共 ${cost} 費</small></div><div class="jzb">${jz}</div></div>
+        <div class="us">${unitChips(r.team, lockedSet)}</div>${tc.html}
+        ${emb.length ? `<div class="ems">${holderText(r.team, emb, cnt)}</div>` : ''}</article>`;
+    });
+    $('#out').innerHTML = cards.length ? `<div class="res">${cards.join('')}</div>` : '<p class="empty">搵唔到合條件嘅陣，試下放寬費用或者減少鎖定棋子。</p>';
+  }, 30);
+};
+
+/* ---------- comps view ---------- */
+const TIERS = ['S+', 'S', 'A', 'B', 'C', 'D'];
+const tcls = t => 't' + t.replace('+', 'p');
+const comps = D.comps.map(c => {
+  const team = c.units.map(n => cIdx[n]).filter(i => i !== undefined);
+  const {cnt} = traitCounts(team, null, 2);
+  return {...c, team, cnt, act: new Set(activeList(cnt).filter(a => !TR[a.t].u).map(a => a.t))};
+});
+const fs = Object.assign({tiers: [], traits: [], q: ''}, store.get('c', {}));
+const freq = new Map();
+comps.forEach(c => c.act.forEach(t => freq.set(t, (freq.get(t) || 0) + 1)));
+const fTraits = [...freq.keys()].sort((a, b) => (b === JZ) - (a === JZ) || freq.get(b) - freq.get(a));
+function drawFilters(){
+  $('#fTier').innerHTML = TIERS.map(t => `<button type="button" data-v="${t}" aria-pressed="${fs.tiers.includes(t)}">${t}</button>`).join('');
+  $('#fTrait').innerHTML = fTraits.map(t => `<button type="button" data-v="${esc(TR[t].n)}" class="${t === JZ ? 'jz' : ''}" aria-pressed="${fs.traits.includes(TR[t].n)}">${ti(t)}${esc(tName(t))} <span style="opacity:.7">${freq.get(t)}</span></button>`).join('');
+}
+const tog = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v);
+$('#fTier').onclick = e => { const b = e.target.closest('button'); if (!b) return; fs.tiers = tog(fs.tiers, b.dataset.v); store.set('c', fs); drawFilters(); drawComps(); };
+$('#fTrait').onclick = e => { const b = e.target.closest('button'); if (!b) return; fs.traits = tog(fs.traits, b.dataset.v); store.set('c', fs); drawFilters(); drawComps(); };
+$('#fName').value = fs.q;
+$('#fName').oninput = e => { fs.q = e.target.value; store.set('c', fs); drawComps(); };
+function drawComps(){
+  const q = fs.q.trim().toLowerCase();
+  const want = fs.traits.map(n => tIdx[n]);
+  const shown = comps.filter(c => (!fs.tiers.length || fs.tiers.includes(c.tier)) && want.every(t => c.act.has(t)) && (!q || c.team.some(u => CH[u].n.toLowerCase().includes(q) || (CH[u].zh || '').includes(q)) || c.name.toLowerCase().includes(q) || (c.zh || '').includes(q)));
+  $('#fCnt').textContent = `顯示 ${shown.length} / ${comps.length} 套`;
+  $('#tiers').innerHTML = TIERS.map(t => {
+    const cs = shown.filter(c => c.tier === t);
+    if (!cs.length) return '';
+    return `<section class="tier"><h3><span class="tb ${tcls(t)}">${t}</span></h3><div class="cg">${cs.map(c => {
+      const tc = traitChips(c.cnt, false);
+      return `<article class="card"><div class="ch"><h3 style="font-size:17px" title="${esc(c.name)}">${esc(c.zh || c.name)}</h3><div class="st">平均名次 <b>${esc(c.avg)}</b> · 前四 <b>${esc(c.top4)}%</b></div></div>
+        <div class="us">${unitChips(c.team)}</div>${tc.html}</article>`;
+    }).join('')}</div></section>`;
+  }).join('') || '<p class="empty">冇陣容符合篩選。</p>';
+}
+drawFilters(); drawComps();
+
+/* ---------- routing ---------- */
+function route(){
+  const v = location.hash === '#comps' ? 'comps' : 'builder';
+  $('#v-builder').hidden = v !== 'builder';
+  $('#v-comps').hidden = v !== 'comps';
+  $('#nb').setAttribute('aria-current', v === 'builder' ? 'page' : 'false');
+  $('#nc').setAttribute('aria-current', v === 'comps' ? 'page' : 'false');
+}
+window.addEventListener('hashchange', route); route();
+$('#reload').onclick = () => location.reload();
+}
+</script>
+</body>
+</html>
